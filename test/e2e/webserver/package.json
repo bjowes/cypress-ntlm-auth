@@ -14,9 +14,11 @@
     "cors": "^2.8.6",
     "debug": "^4.4.3",
     "express": "^4.22.3",
-    "express-ntlm": "^2.7.0",
     "express-ws": "^5.0.2",
     "morgan": "^1.12.1",
     "morgan-debug": "^2.0.0"
+  },
+  "devDependencies": {
+    "@bjowes/express-ntlm": "^2.7.1-beta.1"
   }
 }

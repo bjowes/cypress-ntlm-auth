@@ -3,7 +3,7 @@
 import * as http from "http";
 import * as https from "https";
 import express from "express";
-import ntlm from "express-ntlm";
+import ntlm from "@bjowes/express-ntlm";
 import * as net from "net";
 import bodyParser from "body-parser";
 import forge from "node-forge";
