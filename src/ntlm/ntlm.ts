@@ -69,9 +69,9 @@ export class Ntlm implements INtlm {
     let messageFlags = NtlmFlags.NEGOTIATE_OEM | NtlmFlags.NEGOTIATE_ALWAYS_SIGN | NtlmFlags.NEGOTIATE_VERSION;
 
     if (ntlmVersion == 1) {
-      messageFlags |= NtlmFlags.NEGOTIATE_NTLM_KEY | NtlmFlags.NEGOTIATE_LM_KEY;
+      messageFlags |= NtlmFlags.NEGOTIATE_NTLM_KEY | NtlmFlags.NEGOTIATE_LM_KEY | NtlmFlags.NEGOTIATE_ALWAYS_SIGN;
     } else {
-      messageFlags |= NtlmFlags.NEGOTIATE_NTLM2_KEY;
+      messageFlags |= NtlmFlags.NEGOTIATE_NTLM2_KEY | NtlmFlags.NEGOTIATE_KEY_EXCHANGE | NtlmFlags.NEGOTIATE_56 | NtlmFlags.NEGOTIATE_128;
     }
 
     if (target.length > 0) {
@@ -290,11 +290,11 @@ export class Ntlm implements INtlm {
     dataPos += buf.write(workstation, dataPos, type2message.encoding);
 
     // session key security buffer
-    const sessionKey = Buffer.alloc(0);
-    // if (type2message.flags & NtlmFlags.NEGOTIATE_KEY_EXCHANGE) {
-    //   sessionKey =
-    //      hash.createRandomSessionKey(type2message, username, target, ntlmHash, clientNonce, timestamp, withMic);
-    // }
+    let sessionKey = Buffer.alloc(0);
+    if (type2message.flags & NtlmFlags.NEGOTIATE_KEY_EXCHANGE) {
+       sessionKey =
+          Hash.createRandomSessionKey(type2message, username, target, ntlmHash, clientNonce, timestamp, withMic);
+    }
     buf.writeUInt16LE(sessionKey.length, 52);
     buf.writeUInt16LE(sessionKey.length, 54);
     buf.writeUInt32LE(hashDataPos, 56);
