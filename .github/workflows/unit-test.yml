@@ -11,9 +11,6 @@ on:
 jobs:
   unit-test:
     name: Unit test
-    # env:
-    #  DEBUG: "express*,cypress:plugin:ntlm-auth*,win-sso"
-    #  DEBUG_NTLM_HEADERS: '1'
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
@@ -30,4 +27,6 @@ jobs:
       - run: npm run unittest
         env:
           CI: true
+          #  DEBUG: "express*,cypress:plugin:ntlm-auth*,win-sso"
           DEBUG: "cypress:plugin:ntlm-auth*,win-sso"
+          DEBUG_NTLM_HEADERS: '1'
