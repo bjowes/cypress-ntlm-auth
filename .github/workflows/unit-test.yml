@@ -30,3 +30,5 @@ jobs:
       - run: npm run unittest
         env:
           CI: true
+          DEBUG: "cypress:plugin:ntlm-auth*,win-sso"
+          DEBUG_NTLM_HEADERS: '1'
