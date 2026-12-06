@@ -194,7 +194,11 @@ function configureCert(certServer, publicKey) {
           value: "localhost",
         },
         {
-          type: 7, // IP
+          type: 7, // IPv6 loopback
+          value: "::1",
+        },
+        {
+          type: 7, // IPv4 loopback
           ip: "127.0.0.1",
         },
       ],
