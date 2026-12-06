@@ -1,0 +1,11 @@
+@WinAuthWebServer_HostAddress = http://localhost:5193
+
+GET {{WinAuthWebServer_HostAddress}}/openapi/v1.json
+Accept: application/json
+
+###
+
+GET {{WinAuthWebServer_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

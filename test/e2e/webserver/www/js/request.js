@@ -7,7 +7,14 @@ function typeToUrl(baseUrl, type) {
 
 function typeToBody(type) {
   if (type.toUpperCase() === "POST" || type.toUpperCase() === "PUT") {
-    return { test: "message is here" };
+    return JSON.stringify({ test: "message is here" });
+  }
+  return null;
+}
+
+function typeToContentType(type) {
+  if (type.toUpperCase() === "POST" || type.toUpperCase() === "PUT") {
+    return 'application/json; charset=utf-8';
   }
   return null;
 }
@@ -17,6 +24,7 @@ function request(baseUrl, type, cb) {
     url: typeToUrl(baseUrl, type),
     type: type.toUpperCase(),
     data: typeToBody(type),
+    contentType: typeToContentType(type),
     success: function (data, status) {
       console.log(type, "completed");
       if (cb) {
