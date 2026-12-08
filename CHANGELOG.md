@@ -1,5 +1,15 @@
 # Changelog
 
+## 5.0.0-beta.1 - released 2026-12-xx
+
+- Reworked codebase to ESM
+- Replaced dependency injection library to support Node native typescript
+- Simplified dependencies
+- Updated win-sso for full ESM version
+- Updated http-mitm-proxy for cert compatibility with IPv6 and Node 26
+- Corrected cert generation in test web servers
+- Added Dotnet web server for more complete authentication tests on Windows
+
 ## 4.2.5 - released 2026-11-16
 
 - Updated win-sso for improved npm 12 compatibility, fewer dependencies and reduced risk of Supply Chain attacks
