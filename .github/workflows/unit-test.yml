@@ -14,7 +14,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        os: [windows-latest] #, macos-latest, ubuntu-latest]
+        os: [windows-latest, macos-latest, ubuntu-latest]
         node-version: [22, 24, 26]
     steps:
       - uses: actions/checkout@v7
@@ -27,6 +27,6 @@ jobs:
       - run: npm run unittest
         env:
           CI: true
-          DEBUG: "express*,cypress:plugin:ntlm-auth*,win-sso"
+          # DEBUG: "express*,cypress:plugin:ntlm-auth*,win-sso"
           # DEBUG: "cypress:plugin:ntlm-auth*,win-sso"
           # DEBUG_NTLM_HEADERS: '1'
