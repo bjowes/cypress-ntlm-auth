@@ -13,8 +13,8 @@ var builder = WebApplication.CreateBuilder(new WebApplicationOptions
     Args = args,
     WebRootPath = relativeWebRoot
 });
-string certPemPath = Path.Combine(Directory.GetCurrentDirectory(), "..", "..", "commonjs", ".http-mitm-proxy", "certs", "127.0.0.1.pem");
-string certKeyPath = Path.Combine(Directory.GetCurrentDirectory(), "..", "..", "commonjs", ".http-mitm-proxy", "keys", "127.0.0.1.key");
+string certPemPath = Path.Combine(Directory.GetCurrentDirectory(), "..", "..", "commonjs", ".http-mitm-proxy", "certs", "localhost.pem");
+string certKeyPath = Path.Combine(Directory.GetCurrentDirectory(), "..", "..", "commonjs", ".http-mitm-proxy", "keys", "localhost.key");
 var cert = X509Certificate2.CreateFromPemFile(certPemPath, certKeyPath);
 const string CorsPolicy = nameof(CorsPolicy);
 builder.Services.AddCors(options =>
