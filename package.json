@@ -24,7 +24,7 @@
     "e2e-esm-clean:win32": "cd test\\e2e\\esm && npm uninstall %npm_package_name%",
     "e2e-webserver-prepare": "run-script-os",
     "e2e-webserver-prepare:default": "cd test/e2e/webserver && npm ci",
-    "e2e-webserver-prepare:win32": "cd test\\e2e\\webserver && npm ci && cd ..\\win-webserver && dotnet build -c Release --project WinAuthWebServer",
+    "e2e-webserver-prepare:win32": "cd test\\e2e\\webserver && npm ci && cd ..\\win-webserver && dotnet build -c Release",
     "unittest": "mocha test/unittest/**/*.spec.ts",
     "unittest:manual": "node --expose-gc node_modules/.bin/mocha test/manual/**/*.spec.ts",
     "build": "shx rm -rf dist && tsc -p tsconfig.publish.json && shx mkdir dist/commands && shx cp src/commands/index.* dist/commands/ && shx chmod +x dist/launchers/*.js",
