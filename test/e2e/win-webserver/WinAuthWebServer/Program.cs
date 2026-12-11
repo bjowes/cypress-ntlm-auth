@@ -2,10 +2,10 @@ using System.Runtime.InteropServices;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http.HttpResults;
-using Microsoft.AspNetCore.Authentication.Negotiate;
 using System.Security.Cryptography.X509Certificates;
 using System.Net.WebSockets;
 using System.Text;
+using Microsoft.AspNetCore.Server.HttpSys;
 
 string relativeWebRoot = Path.Combine(Directory.GetCurrentDirectory(), "..", "..", "webserver", "www");
 var builder = WebApplication.CreateBuilder(new WebApplicationOptions
@@ -38,20 +38,21 @@ const string AuthenticatedUserPolicy = nameof(AuthenticatedUserPolicy);
 
 if (isWindows)
 {
-    builder.WebHost.ConfigureKestrel(options =>
+    builder.Services.AddAuthentication(HttpSysDefaults.AuthenticationScheme);
+    
+    builder.WebHost.UseHttpSys(options =>
     {
-        options.ListenLocalhost(5000);
-        options.ListenLocalhost(5001, listen =>
-        {
-            listen.UseHttps(cert);
-        });
-        options.ListenLocalhost(5002);
-        options.ListenLocalhost(5003, listen =>
-        {
-            listen.UseHttps(cert);
-        });
-    });        
-    builder.Services.AddAuthentication(NegotiateDefaults.AuthenticationScheme).AddNegotiate();
+        options.Authentication.Schemes =
+            AuthenticationSchemes.NTLM |
+            AuthenticationSchemes.Negotiate;
+        options.Authentication.AllowAnonymous = true;
+        options.UrlPrefixes.Add("http://localhost:5000/");
+        options.UrlPrefixes.Add("https://localhost:5001/");
+
+        options.UrlPrefixes.Add("http://localhost:5002/");
+        options.UrlPrefixes.Add("https://localhost:5003/");
+    });
+
     builder.Services.AddAuthorization(options =>
     {
         options.AddPolicy(AuthenticatedUserPolicy, policy => policy.RequireAuthenticatedUser());
