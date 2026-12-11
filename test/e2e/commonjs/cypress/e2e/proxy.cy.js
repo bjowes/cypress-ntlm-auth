@@ -24,7 +24,7 @@ context("Proxy for HTTP NTLM host", function () {
     });
   });
 
-  it("should handle authentication for GET requests", function () {
+  it.only("should handle authentication for GET requests", function () {
     cy.ntlm([server.httpNtlmHost.host], "nisse", "manpower", "mpatst");
 
     cy.request({

@@ -96,6 +96,7 @@ jobs:
       - run: npm run build
       - run: npm run e2e
         env:
+          DEBUG: "cypress:plugin:ntlm-auth*,win-sso"
           CI: true
       - name: Archive test screenshots
         uses: actions/upload-artifact@v4

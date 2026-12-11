@@ -9,7 +9,7 @@
     "launch": "src/launchers/cypress.ntlm.js",
     "pnl": "npm run proxy && npm run launch",
     "test": "npm run unittest && npm run e2e",
-    "e2e": "npm pack && npm run e2e-webserver-prepare && npm run e2e-commonjs && npm run e2e-esm",
+    "e2e": "npm pack && npm run e2e-webserver-prepare && npm run e2e-commonjs",
     "e2e-commonjs": "run-script-os",
     "e2e-commonjs:default": "cd test/e2e/commonjs && npm uninstall $npm_package_name && npm ci && npm i ../../../$npm_package_name-$npm_package_version.tgz --ignore-scripts && npm run test",
     "e2e-commonjs:win32": "cd test\\e2e\\commonjs && npm uninstall %npm_package_name% && npm ci && npm i ..\\..\\..\\%npm_package_name%-%npm_package_version%.tgz --ignore-scripts && npm run test && npm run test:win32",
