@@ -14,6 +14,7 @@ jobs:
         os: [windows-latest, macos-latest, ubuntu-latest]
         node-version: [22, 24, 26]
 
+
     steps:
       - uses: actions/checkout@v7
       - name: Use Node.js ${{ matrix.node-version }}
@@ -59,33 +60,33 @@ jobs:
           }
 
           # Bind urls for HTTP.sys
-          netsh http add urlacl `
-            url=http://localhost:5000/ `
-            user="$env:USERNAME"
+          netsh http add urlacl `url=http://localhost:5000/ ` user="$env:USERNAME"
+          netsh http add urlacl `url=http://127.0.0.1:5000/ ` user="$env:USERNAME"
+          netsh http add urlacl `url=http://[::1]:5000/ ` user="$env:USERNAME"
 
           if ($LASTEXITCODE -ne 0) {
             throw "Failed to configure URL reservation"
           }
 
-          netsh http add urlacl `
-            url=https://localhost:5001/ `
-            user="$env:USERNAME"
+          netsh http add urlacl `url=https://localhost:5001/ ` user="$env:USERNAME"
+          netsh http add urlacl `url=https://127.0.0.1:5001/ ` user="$env:USERNAME"
+          netsh http add urlacl `url=https://[::1]:5001/ ` user="$env:USERNAME"
 
           if ($LASTEXITCODE -ne 0) {
             throw "Failed to configure URL reservation"
           }
 
-          netsh http add urlacl `
-            url=http://localhost:5002/ `
-            user="$env:USERNAME"
+          netsh http add urlacl `url=http://localhost:5002/ ` user="$env:USERNAME"
+          netsh http add urlacl `url=http://127.0.0.1:5002/ ` user="$env:USERNAME"
+          netsh http add urlacl `url=http://[::1]:5002/ ` user="$env:USERNAME"
 
           if ($LASTEXITCODE -ne 0) {
             throw "Failed to configure URL reservation"
           }
 
-          netsh http add urlacl `
-            url=https://localhost:5003/ `
-            user="$env:USERNAME"
+          netsh http add urlacl `url=https://localhost:5003/ ` user="$env:USERNAME"
+          netsh http add urlacl `url=https://127.0.0.1:5003/ ` user="$env:USERNAME"
+          netsh http add urlacl `url=https://[::1]:5003/ ` user="$env:USERNAME"
 
           if ($LASTEXITCODE -ne 0) {
             throw "Failed to configure URL reservation"

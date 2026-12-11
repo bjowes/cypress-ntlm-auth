@@ -13,20 +13,18 @@ var builder = WebApplication.CreateBuilder(new WebApplicationOptions
     Args = args,
     WebRootPath = relativeWebRoot
 });
-string certPemPath = Path.Combine(Directory.GetCurrentDirectory(), "..", "..", "commonjs", ".http-mitm-proxy", "certs", "localhost.pem");
-string certKeyPath = Path.Combine(Directory.GetCurrentDirectory(), "..", "..", "commonjs", ".http-mitm-proxy", "keys", "localhost.key");
-var cert = X509Certificate2.CreateFromPemFile(certPemPath, certKeyPath);
 const string CorsPolicy = nameof(CorsPolicy);
+string hostname = Environment.GetEnvironmentVariable("E2E_SERVER_ADDRESS") ?? "127.0.0.1";
 builder.Services.AddCors(options =>
 {
     options.AddPolicy(name: CorsPolicy,
                       policy  =>
                       {
                           policy.WithOrigins(
-                            "http://localhost:5000",
-                            "https://localhost:5001",
-                            "http://localhost:5002",
-                            "https://localhost:5003")
+                            $"http://{hostname}:5000",
+                            $"https://{hostname}:5001",
+                            $"http://{hostname}:5002",
+                            $"https://{hostname}:5003")
                             .AllowAnyHeader()
                             .AllowAnyMethod()
                             .AllowCredentials();
@@ -46,11 +44,11 @@ if (isWindows)
             AuthenticationSchemes.NTLM |
             AuthenticationSchemes.Negotiate;
         options.Authentication.AllowAnonymous = true;
-        options.UrlPrefixes.Add("http://localhost:5000/");
-        options.UrlPrefixes.Add("https://localhost:5001/");
+        options.UrlPrefixes.Add($"http://{hostname}:5000/");
+        options.UrlPrefixes.Add($"https://{hostname}:5001/");
 
-        options.UrlPrefixes.Add("http://localhost:5002/");
-        options.UrlPrefixes.Add("https://localhost:5003/");
+        options.UrlPrefixes.Add($"http://{hostname}:5002/");
+        options.UrlPrefixes.Add($"https://{hostname}:5003/");
     });
 
     builder.Services.AddAuthorization(options =>
@@ -59,6 +57,10 @@ if (isWindows)
     });
 } else
 {
+    string certPemPath = Path.Combine(Directory.GetCurrentDirectory(), "..", "..", "commonjs", ".http-mitm-proxy", "certs", "localhost.pem");
+    string certKeyPath = Path.Combine(Directory.GetCurrentDirectory(), "..", "..", "commonjs", ".http-mitm-proxy", "keys", "localhost.key");
+    var cert = X509Certificate2.CreateFromPemFile(certPemPath, certKeyPath);
+
     // Setup only ports without auth
     builder.WebHost.ConfigureKestrel(options =>
     {
