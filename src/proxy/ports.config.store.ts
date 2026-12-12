@@ -1,10 +1,8 @@
-import { injectable } from "inversify";
-import { IPortsConfigStore } from "./interfaces/i.ports.config.store";
+import type { IPortsConfigStore } from "./interfaces/i.ports.config.store.ts";
 
 /**
  * Store for ports config
  */
-@injectable()
 export class PortsConfigStore implements IPortsConfigStore {
   private _configApiUrl?: URL = undefined;
   private _ntlmProxyUrl?: URL = undefined;

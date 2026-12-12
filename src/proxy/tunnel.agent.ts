@@ -399,8 +399,8 @@ export class TunnelAgent extends EventEmitter {
       } else if (request.options.host) {
         servername = request.options.host;
       }
-      if (servername) {
-        tlsOptions.servername = servername;
+      if (servername && !self.isIP(servername)) {
+        tlsOptions.servername = undefined;
       }
 
       const secureSocket = tls.connect(0, tlsOptions);
@@ -417,6 +417,18 @@ export class TunnelAgent extends EventEmitter {
     this.destroyPending = true;
     this.sockets.destroy();
     this.freeSockets.destroy();
+  }
+
+  private isIP(hostname: string) {
+    const ipv4ValidatorRegex =
+      /^(?!0)(?!.*\.$)((1?\d?\d|25[0-5]|2[0-4]\d)(\.|$)){4}$/;
+    const ipv6ValidatorRegex = new RegExp(
+      /^\[(([0-9a-fA-F]{1,4}:){7,7}[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,7}:|([0-9a-fA-F]{1,4}:){1,6}:[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,5}(:[0-9a-fA-F]{1,4}){1,2}|([0-9a-fA-F]{1,4}:){1,4}(:[0-9a-fA-F]{1,4}){1,3}|([0-9a-fA-F]{1,4}:){1,3}(:[0-9a-fA-F]{1,4}){1,4}|([0-9a-fA-F]{1,4}:){1,2}(:[0-9a-fA-F]{1,4}){1,5}|[0-9a-fA-F]{1,4}:((:[0-9a-fA-F]{1,4}){1,6})|:((:[0-9a-fA-F]{1,4}){1,7}|:)|fe80:(:[0-9a-fA-F]{0,4}){0,4}%[0-9a-zA-Z]{1,}|::(ffff(:0{1,4}){0,1}:){0,1}((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\.){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])|([0-9a-fA-F]{1,4}:){1,4}:((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\.){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9]))\]$/
+    );
+
+    return (
+      ipv4ValidatorRegex.test(hostname) || ipv6ValidatorRegex.test(hostname)
+    );
   }
 }
 
@@ -437,3 +449,5 @@ function omit<T extends object, K extends [...(keyof T)[]]>(
   }
   return ret;
 }
+
+

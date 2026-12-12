@@ -1,10 +1,8 @@
-import { injectable } from "inversify";
-import { IConsoleLogger } from "./interfaces/i.console.logger";
+import type { IConsoleLogger } from "./interfaces/i.console.logger.ts";
 
 /**
  * Console logger
  */
-@injectable()
 export class ConsoleLogger implements IConsoleLogger {
   /**
    * Log formatted message to console

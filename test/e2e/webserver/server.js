@@ -3,7 +3,7 @@ const https = require("https");
 const express = require("express");
 const expressWs = require("express-ws");
 const cors = require("cors");
-const ntlm = require("express-ntlm");
+const ntlm = require("@bjowes/express-ntlm");
 const bodyParser = require("body-parser");
 const morganDebug = require("morgan-debug");
 const debug = require("debug");
@@ -95,7 +95,7 @@ function initApp(app, useNtlm) {
     }
   });
 
-  app.use(express.static("webserver/www")); // path.join(import.meta.url, "www")));
+  app.use(express.static("www"));
 }
 
 function configureCert(certServer, publicKey) {
@@ -194,7 +194,11 @@ function configureCert(certServer, publicKey) {
           value: "localhost",
         },
         {
-          type: 7, // IP
+          type: 7, // IPv6 loopback
+          value: "::1",
+        },
+        {
+          type: 7, // IPv4 loopback
           ip: "127.0.0.1",
         },
       ],

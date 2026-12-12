@@ -3,15 +3,15 @@
 import * as http from "http";
 import * as https from "https";
 import express from "express";
-import ntlm from "express-ntlm";
+import ntlm from "@bjowes/express-ntlm";
 import * as net from "net";
 import bodyParser from "body-parser";
 import forge from "node-forge";
-import { AddressInfo } from "net";
+import type { AddressInfo } from "net";
 import * as stream from "stream";
 
 import debugInit from "debug";
-import { URLExt } from "../../../src/util/url.ext";
+import { URLExt } from"../../../src/util/url.ext.ts";
 const debug = debugInit("cypress:plugin:ntlm-auth:express-ntlm");
 
 interface ExpressError extends Error {
@@ -280,11 +280,11 @@ export class ExpressServer {
             value: "localhost",
           },
           {
-            type: 2, // hostname
-            value: "[::1]",
+            type: 7, // IPv6 loopback
+            value: "::1",
           },
           {
-            type: 7, // IP
+            type: 7, // IPv4 loopback
             ip: "127.0.0.1",
           },
         ],

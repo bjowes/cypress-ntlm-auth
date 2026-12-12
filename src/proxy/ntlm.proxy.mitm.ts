@@ -1,23 +1,21 @@
-import { IContext } from "@bjowes/http-mitm-proxy";
+import type { IContext } from "@bjowes/http-mitm-proxy";
 import { TLSSocket } from "tls";
-import { injectable, inject } from "inversify";
-
 import net from "net";
 import http from "http";
 
-import { IConfigStore } from "./interfaces/i.config.store";
-import { IConnectionContextManager } from "./interfaces/i.connection.context.manager";
-import { INtlmProxyMitm } from "./interfaces/i.ntlm.proxy.mitm";
-import { INtlmManager } from "./interfaces/i.ntlm.manager";
-import { IUpstreamProxyManager } from "./interfaces/i.upstream.proxy.manager";
-import { TYPES } from "./dependency.injection.types";
-import { IDebugLogger } from "../util/interfaces/i.debug.logger";
-import { AuthModeEnum } from "../models/auth.mode.enum";
-import { INegotiateManager } from "./interfaces/i.negotiate.manager";
-import { IPortsConfigStore } from "./interfaces/i.ports.config.store";
-import { IWinSsoFacadeFactory } from "./interfaces/i.win-sso.facade.factory";
-import { URLExt } from "../util/url.ext";
-import { IHttpsValidation } from "./interfaces/i.https.validation";
+import { AuthMode } from "../models/auth.mode.ts";
+import type { AuthModeType } from "../models/auth.mode.ts";
+import type { IConfigStore } from "./interfaces/i.config.store.ts";
+import type { IConnectionContextManager } from "./interfaces/i.connection.context.manager.ts";
+import type { INtlmProxyMitm } from "./interfaces/i.ntlm.proxy.mitm.ts";
+import type { INtlmManager } from "./interfaces/i.ntlm.manager.ts";
+import type { IUpstreamProxyManager } from "./interfaces/i.upstream.proxy.manager.ts";
+import type { IDebugLogger } from "../util/interfaces/i.debug.logger.ts";
+import type { INegotiateManager } from "./interfaces/i.negotiate.manager.ts";
+import type { IPortsConfigStore } from "./interfaces/i.ports.config.store.ts";
+import type { IWinSsoFacadeFactory } from "./interfaces/i.win-sso.facade.factory.ts";
+import type { IHttpsValidation } from "./interfaces/i.https.validation.ts";
+import { URLExt } from "../util/url.ext.ts";
 
 let self: NtlmProxyMitm;
 const httpTokenRegExp = /^[\^_`a-zA-Z\-0-9!#$%&'*+.|~]+$/;
@@ -25,17 +23,16 @@ const httpTokenRegExp = /^[\^_`a-zA-Z\-0-9!#$%&'*+.|~]+$/;
 /**
  * NTLM proxy MITM - Addon to HTTP MITM Proxy for NTLM authentication
  */
-@injectable()
 export class NtlmProxyMitm implements INtlmProxyMitm {
-  private _configStore: IConfigStore;
-  private _portsConfigStore: IPortsConfigStore;
-  private _connectionContextManager: IConnectionContextManager;
-  private _winSsoFacadeFactory: IWinSsoFacadeFactory;
-  private _negotiateManager: INegotiateManager;
-  private _ntlmManager: INtlmManager;
-  private _upstreamProxyManager: IUpstreamProxyManager;
-  private _httpsValidation: IHttpsValidation;
-  private _debug: IDebugLogger;
+  private readonly _configStore: IConfigStore;
+  private readonly _portsConfigStore: IPortsConfigStore;
+  private readonly _connectionContextManager: IConnectionContextManager;
+  private readonly _winSsoFacadeFactory: IWinSsoFacadeFactory;
+  private readonly _negotiateManager: INegotiateManager;
+  private readonly _ntlmManager: INtlmManager;
+  private readonly _upstreamProxyManager: IUpstreamProxyManager;
+  private readonly _httpsValidation: IHttpsValidation;
+  private readonly _debug: IDebugLogger;
 
   /**
    * Constructor
@@ -50,18 +47,15 @@ export class NtlmProxyMitm implements INtlmProxyMitm {
    * @param debug Debug logger
    */
   constructor(
-    @inject(TYPES.IConfigStore) configStore: IConfigStore,
-    @inject(TYPES.IPortsConfigStore) portsConfigStore: IPortsConfigStore,
-    @inject(TYPES.IConnectionContextManager)
+    configStore: IConfigStore,
+    portsConfigStore: IPortsConfigStore,
     connectionContextManager: IConnectionContextManager,
-    @inject(TYPES.IWinSsoFacadeFactory)
     winSsoFacadeFactory: IWinSsoFacadeFactory,
-    @inject(TYPES.INegotiateManager) negotiateManager: INegotiateManager,
-    @inject(TYPES.INtlmManager) ntlmManager: INtlmManager,
-    @inject(TYPES.IUpstreamProxyManager)
+    negotiateManager: INegotiateManager,
+    ntlmManager: INtlmManager,
     upstreamProxyManager: IUpstreamProxyManager,
-    @inject(TYPES.IHttpsValidation) httpsValidation: IHttpsValidation,
-    @inject(TYPES.IDebugLogger) debug: IDebugLogger
+    httpsValidation: IHttpsValidation,
+    debug: IDebugLogger
   ) {
     this._configStore = configStore;
     this._portsConfigStore = portsConfigStore;
@@ -244,12 +238,12 @@ export class NtlmProxyMitm implements INtlmProxyMitm {
   private getAuthMode(
     serverToProxyResponse: http.IncomingMessage,
     useSso: boolean
-  ): AuthModeEnum {
+  ): AuthModeType {
     if (
       serverToProxyResponse.statusCode !== 401 ||
       !serverToProxyResponse.headers["www-authenticate"]
     ) {
-      return AuthModeEnum.NotApplicable;
+      return AuthMode.NotApplicable;
     }
     if (
       useSso &&
@@ -257,13 +251,13 @@ export class NtlmProxyMitm implements INtlmProxyMitm {
         serverToProxyResponse
       )
     ) {
-      return AuthModeEnum.Negotiate;
+      return AuthMode.Negotiate;
     }
     if (self._ntlmManager.acceptsNtlmAuthentication(serverToProxyResponse)) {
-      return AuthModeEnum.NTLM;
+      return AuthMode.NTLM;
     }
     // TODO Basic auth
-    return AuthModeEnum.NotSupported;
+    return AuthMode.NotSupported;
   }
 
   /**
@@ -290,10 +284,10 @@ export class NtlmProxyMitm implements INtlmProxyMitm {
 
     if (context && context.canStartAuthHandshake(targetHost)) {
       const authMode = self.getAuthMode(ctx.serverToProxyResponse, useSso);
-      if (authMode === AuthModeEnum.NotApplicable) {
+      if (authMode === AuthMode.NotApplicable) {
         return callback();
       }
-      if (authMode === AuthModeEnum.NotSupported) {
+      if (authMode === AuthMode.NotSupported) {
         self._debug.log(
           "Received 401 with unsupported protocol in www-authenticate header.",
           ctx.serverToProxyResponse.headers["www-authenticate"],
@@ -317,7 +311,7 @@ export class NtlmProxyMitm implements INtlmProxyMitm {
         }
       }
 
-      if (authMode === AuthModeEnum.Negotiate) {
+      if (authMode === AuthMode.Negotiate) {
         self._debug.log(
           "Received 401 with Negotiate in www-authenticate header. Starting handshake."
         );
@@ -337,7 +331,7 @@ export class NtlmProxyMitm implements INtlmProxyMitm {
             self.handshakeCallback(ctx, err, res)
         );
       }
-      if (authMode === AuthModeEnum.NTLM) {
+      if (authMode === AuthMode.NTLM) {
         self._debug.log(
           "Received 401 with NTLM in www-authenticate header. Starting handshake."
         );

@@ -1,24 +1,40 @@
-import { injectable } from "inversify";
-import { CypressFailedRunResult, CypressNpmApi, CypressOpenOptions, CypressRunOptions, CypressRunResult, ICypressFacade } from "./interfaces/i.cypress.facade";
+//import type { CypressFailedRunResult, CypressNpmApi, CypressOpenOptions, CypressRunOptions, CypressRunResult } from "./interfaces/i.cypress.facade.ts";
+//import type { CypressNpmApi } from "cypress";
+//import type { ICypressFacade } from "./interfaces/i.cypress.facade.ts";
+/*
+/// <reference types="cypress" />
+/// <reference path="./node_modules/cypress/types/cypress-npm-api.d.ts" />
+*/
+import * as CypressNpmApi from 'cypress';
+import type { ICypressFacade } from './interfaces/i.cypress.facade.ts';
+//import CypressNpmApi from "cypress";
 
+//let cypressNpmApi: CypressNpmApi;
+/*
+try {
+  let cypressNpmApi = await import("cypress");
+} catch {
+  // TODO bjowes
+}
+*/
 /**
  * Facade for Cypress
  */
-@injectable()
 export class CypressFacade implements ICypressFacade {
-  private _cypress?: CypressNpmApi;
+  //private _cypress?: CypressNpmApi;
 
   /**
    * Constructor
    */
   constructor() {
-    this._cypress = this.initCypress();
+    //this._cypress = cypressNpmApi;
   }
 
   /**
    * Try to resolve Cypress
    * @returns Cypress object
    */
+  /*
   initCypress() {
     if (this._cypress === undefined) {
       try {
@@ -32,13 +48,14 @@ export class CypressFacade implements ICypressFacade {
     }
     return this._cypress;
   }
+    */
 
   /**
    * Check if Cypress could be loaded
    * @returns True if Cypress is loaded
    */
-  cypressLoaded() {
-    return this._cypress !== null && this._cypress !== undefined;
+  cypressLoaded() { return true;
+    //return this._cypress !== null && this._cypress !== undefined;
   }
 
   /**
@@ -46,8 +63,8 @@ export class CypressFacade implements ICypressFacade {
    * @param options Cypress run options
    * @returns Run results
    */
-  async run(options: Partial<CypressRunOptions>): Promise<CypressRunResult | CypressFailedRunResult> {
-    return await this._cypress!.run(options);
+  async run(options: Partial<CypressCommandLine.CypressRunOptions>): Promise<CypressCommandLine.CypressRunResult | CypressCommandLine.CypressFailedRunResult> {
+    return await CypressNpmApi.run(options);
   }
 
   /**
@@ -55,8 +72,8 @@ export class CypressFacade implements ICypressFacade {
    * @param options Cypress open options
    * @returns Awaitable
    */
-  async open(options: Partial<CypressOpenOptions>): Promise<void> {
-    return await this._cypress!.open(options);
+  async open(options: Partial<CypressCommandLine.CypressOpenOptions>): Promise<void> {
+    return await CypressNpmApi.open(options);
   }
 
   /**
@@ -64,7 +81,7 @@ export class CypressFacade implements ICypressFacade {
    * @param runArguments command line arguments
    * @returns Parsed Cypress options
    */
-  async parseRunArguments(runArguments: string[]): Promise<Partial<CypressRunOptions>> {
-    return await this._cypress!.cli.parseRunArguments(runArguments);
+  async parseRunArguments(runArguments: string[]): Promise<Partial<CypressCommandLine.CypressRunOptions>> {
+    return await CypressNpmApi.cli.parseRunArguments(runArguments);
   }
 }

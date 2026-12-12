@@ -1,15 +1,12 @@
 import os from "os";
-import { inject, injectable } from "inversify";
 
-import { TYPES } from "../proxy/dependency.injection.types";
-import { IDebugLogger } from "../util/interfaces/i.debug.logger";
-import { IUpstreamProxyConfigurator } from "./interfaces/i.upstream.proxy.configurator";
-import { IEnvironment } from "./interfaces/i.environment";
+import type { IDebugLogger } from "../util/interfaces/i.debug.logger.ts";
+import type { IUpstreamProxyConfigurator } from "./interfaces/i.upstream.proxy.configurator.ts";
+import type { IEnvironment } from "./interfaces/i.environment.ts";
 
 /**
  * Adapts environment variables for use with upstream proxy
  */
-@injectable()
 export class UpstreamProxyConfigurator implements IUpstreamProxyConfigurator {
   private readonly _environment: IEnvironment;
   private readonly _debug: IDebugLogger;
@@ -22,7 +19,7 @@ export class UpstreamProxyConfigurator implements IUpstreamProxyConfigurator {
    * @param environment Interface to environment variables
    * @param debug Debug logger
    */
-  constructor(@inject(TYPES.IEnvironment) environment: IEnvironment, @inject(TYPES.IDebugLogger) debug: IDebugLogger) {
+  constructor(environment: IEnvironment, debug: IDebugLogger) {
     this._environment = environment;
     this._debug = debug;
   }
@@ -51,7 +48,7 @@ export class UpstreamProxyConfigurator implements IUpstreamProxyConfigurator {
       const envNoProxy = this._environment.noProxy?.trim();
       if (envNoProxy && envNoProxy.indexOf(this._loopbackDisable) !== -1) {
         this._debug.log("NO_PROXY contains '<-loopback>', will not disable localhost proxying");
-        let noProxyParts: string[] = envNoProxy.split(",").map((s) => s.trim());
+        const noProxyParts: string[] = envNoProxy.split(",").map((s) => s.trim());
         this._environment.noProxy = noProxyParts.filter(p => p !== '<-loopback>').join(',');
       } else {
         this._environment.noProxy = this.addLoopbackToNoProxy(envNoProxy);

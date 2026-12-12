@@ -1,7 +1,8 @@
 import crypto from "crypto";
-import { md4 } from "./md4";
-import CryptoJS from "crypto-js";
-import { Type2Message } from "./type2.message";
+import JsCrypto from "jscrypto";
+
+import { md4 } from "./md4.ts";
+import { Type2Message } from "./type2.message.ts";
 
 /**
  * Hash utilities for NTLM
@@ -72,13 +73,12 @@ export class Hash {
       desKey[i] |= parity % 2 === 0 ? 1 : 0;
     }
 
-    const des = CryptoJS.DES.encrypt(
-      CryptoJS.enc.Base64.parse(message.toString("base64")),
-      CryptoJS.enc.Base64.parse(desKey.toString("base64")),
-      { mode: CryptoJS.mode.ECB, padding: CryptoJS.pad.Pkcs7 }
-    );
-    // cipher-js returns a larger encrypted buffer than expected, slice to message length
-    return Buffer.from(des.toString(), "base64").slice(0, message.length);
+    const des = JsCrypto.DES.encrypt(
+      new JsCrypto.Word32Array(message), 
+      new JsCrypto.Word32Array(desKey), 
+      { mode: JsCrypto.mode.ECB, padding: JsCrypto.pad.NoPadding });
+
+      return Buffer.from(des.toString(), "base64");
   }
 
   /**
@@ -314,9 +314,12 @@ export class Hash {
     const keyExchangeKey = sessionBaseKey;
 
     const exportedSessionKeyHex = Hash.createPseudoRandomValue(32);
-    const exportedSessionKey = Buffer.from(exportedSessionKeyHex, "hex");
-    const rc4 = crypto.createCipheriv("rc4", keyExchangeKey, "");
-    const encryptedRandomSessionKey = rc4.update(exportedSessionKey);
+
+    const encryptedRandomSessionKeyJC = JsCrypto.RC4.encrypt(
+      JsCrypto.Hex.parse(exportedSessionKeyHex),
+      new JsCrypto.Word32Array(keyExchangeKey));
+    const encryptedRandomSessionKey = Buffer.from(encryptedRandomSessionKeyJC.toString(), "base64");
+
     return encryptedRandomSessionKey;
   }
 

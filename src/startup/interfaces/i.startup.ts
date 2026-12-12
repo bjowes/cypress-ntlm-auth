@@ -1,10 +1,9 @@
-import { PortsConfig } from "../../models/ports.config.model";
-import { CypressFailedRunResult, CypressOpenOptions, CypressRunOptions, CypressRunResult } from "./i.cypress.facade";
+import type { PortsConfig } from "../../models/ports.config.model.ts";
 
-export interface IStartup {
-  argumentsToCypressMode(args: string[]): string | undefined;
-  prepareOptions(args: string[]): Promise<Partial<CypressRunOptions>>;
-  run(options: Partial<CypressRunOptions>): Promise<CypressRunResult | CypressFailedRunResult>;
-  open(options: Partial<CypressOpenOptions>): Promise<void>;
-  startNtlmProxy(): Promise<PortsConfig>;
+export abstract class IStartup {
+  abstract argumentsToCypressMode(args: string[]): string | undefined;
+  abstract prepareOptions(args: string[]): Promise<Partial<CypressCommandLine.CypressRunOptions>>;
+  abstract run(options: Partial<CypressCommandLine.CypressRunOptions>): Promise<CypressCommandLine.CypressRunResult | CypressCommandLine.CypressFailedRunResult>;
+  abstract open(options: Partial<CypressCommandLine.CypressOpenOptions>): Promise<void>;
+  abstract startNtlmProxy(): Promise<PortsConfig>;
 }

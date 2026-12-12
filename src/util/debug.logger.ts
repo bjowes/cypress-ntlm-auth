@@ -1,13 +1,11 @@
 import debugInit from "debug";
-import { injectable } from "inversify";
-import { IDebugLogger } from "./interfaces/i.debug.logger";
+import type { IDebugLogger } from "./interfaces/i.debug.logger.ts";
 
 const debug = debugInit("cypress:plugin:ntlm-auth");
 
 /**
  * Debug logger
  */
-@injectable()
 export class DebugLogger implements IDebugLogger {
   /**
    * Log formatted message to debug

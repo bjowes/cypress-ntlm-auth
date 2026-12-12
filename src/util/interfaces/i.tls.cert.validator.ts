@@ -1,3 +1,3 @@
-export interface ITlsCertValidator {
-  validate(targetHost: URL): Promise<void>;
+export abstract class ITlsCertValidator {
+  abstract validate(targetHost: URL): Promise<void>;
 }

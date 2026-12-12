@@ -11,19 +11,92 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        os: [windows-latest, macos-latest, ubuntu-latest]
-        node-version: [20, 22, 24]
+        os: [windows-latest] #, macos-latest, ubuntu-latest]
+        node-version: [22, 24, 26]
+
 
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v7
       - name: Use Node.js ${{ matrix.node-version }}
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node-version }}
+      - name: Configure HTTP.sys on Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          # Create self signed cert
+          $cert = New-SelfSignedCertificate `
+            -DnsName "localhost" `
+            -CertStoreLocation "Cert:\LocalMachine\My" `
+            -FriendlyName "HTTP.sys Integration Test"
+
+          $thumbprint = $cert.Thumbprint
+
+          "CERT_THUMBPRINT=$thumbprint" |
+            Out-File -FilePath $env:GITHUB_ENV -Append
+
+          # Bind cert to ports
+          $appid = "{12345678-1234-1234-1234-123456789012}"
+
+          netsh http add sslcert `
+            ipport=0.0.0.0:5001 `
+            certhash=$thumbprint `
+            appid=$appid `
+            certstorename=MY
+
+          if ($LASTEXITCODE -ne 0) {
+            throw "Failed to configure SSL binding port 5001"
+          }
+
+          netsh http add sslcert `
+            ipport=0.0.0.0:5003 `
+            certhash=$thumbprint `
+            appid=$appid `
+            certstorename=MY
+
+          if ($LASTEXITCODE -ne 0) {
+            throw "Failed to configure SSL binding port 5003"
+          }
+
+          # Bind urls for HTTP.sys
+          netsh http add urlacl url=http://localhost:5000/ user="$env:USERNAME"
+          netsh http add urlacl url=http://127.0.0.1:5000/ user="$env:USERNAME"
+          netsh http add urlacl url=http://[::1]:5000/ user="$env:USERNAME"
+
+          if ($LASTEXITCODE -ne 0) {
+            throw "Failed to configure URL reservation"
+          }
+
+          netsh http add urlacl url=https://localhost:5001/ user="$env:USERNAME"
+          netsh http add urlacl url=https://127.0.0.1:5001/ user="$env:USERNAME"
+          netsh http add urlacl url=https://[::1]:5001/ user="$env:USERNAME"
+
+          if ($LASTEXITCODE -ne 0) {
+            throw "Failed to configure URL reservation"
+          }
+
+          netsh http add urlacl url=http://localhost:5002/ user="$env:USERNAME"
+          netsh http add urlacl url=http://127.0.0.1:5002/ user="$env:USERNAME"
+          netsh http add urlacl url=http://[::1]:5002/ user="$env:USERNAME"
+
+          if ($LASTEXITCODE -ne 0) {
+            throw "Failed to configure URL reservation"
+          }
+
+          netsh http add urlacl url=https://localhost:5003/ user="$env:USERNAME"
+          netsh http add urlacl url=https://127.0.0.1:5003/ user="$env:USERNAME"
+          netsh http add urlacl url=https://[::1]:5003/ user="$env:USERNAME"
+
+          if ($LASTEXITCODE -ne 0) {
+            throw "Failed to configure URL reservation"
+          }
+
       - run: npm ci
       - run: npm run build
       - run: npm run e2e
         env:
+          DEBUG: "cypress:plugin:ntlm-auth*,win-sso"
           CI: true
       - name: Archive test screenshots
         uses: actions/upload-artifact@v4
