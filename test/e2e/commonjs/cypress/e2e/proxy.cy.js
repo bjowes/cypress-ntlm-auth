@@ -282,3 +282,23 @@ context("Proxy for HTTPS NTLM host", function () {
     });
   });
 });
+
+context("SSO authentication (win32 only)", function () {
+  before("Check platform", function () {
+    if (Cypress.platform !== "win32") {
+      this.skip();
+    }
+  });
+
+  it.only("should handle authentication for GET requests", function () {
+    cy.ntlmSso([server.httpNtlmHost.hostname]);
+
+    cy.request({
+      method: "GET",
+      url: server.httpNtlmHost.origin + "/api" + "/get",
+    }).should((response) => {
+      expect(response.status).to.equal(200);
+      expect(response.body).to.have.length.at.least(500);
+    });
+  });
+});
